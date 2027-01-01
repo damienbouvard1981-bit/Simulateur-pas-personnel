@@ -36,17 +36,10 @@ input, select {
 }
 input[type="checkbox"] {
   width: auto;
-}
-button {
-  background: #1749a5;
-  color: white;
-  border: 0;
-  padding: 13px 18px;
-  border-radius: 8px;
-  font-size: 16px;
+  margin-right: 7px;
 }
 .result {
-  font-size: 28px;
+  font-size: 25px;
   font-weight: bold;
   color: #1749a5;
 }
@@ -57,6 +50,7 @@ button {
 }
 </style>
 </head>
+
 <body>
 
 <h1>Mon simulateur fiscal personnel</h1>
@@ -79,13 +73,13 @@ button {
 
 <label>Nombre de parts fiscales</label>
 <select id="parts">
-<option value="1">1 part</option>
-<option value="1.5">1,5 part</option>
-<option value="2">2 parts</option>
-<option value="2.5">2,5 parts</option>
-<option value="3">3 parts</option>
-<option value="3.5">3,5 parts</option>
-<option value="4">4 parts</option>
+  <option value="1">1 part</option>
+  <option value="1.5">1,5 part</option>
+  <option value="2">2 parts</option>
+  <option value="2.5">2,5 parts</option>
+  <option value="3">3 parts</option>
+  <option value="3.5">3,5 parts</option>
+  <option value="4">4 parts</option>
 </select>
 
 <label>Pension alimentaire annuelle versée (€)</label>
@@ -93,9 +87,8 @@ button {
 
 <label>
 <input id="deduct" type="checkbox">
- Déduire la pension alimentaire si légalement autorisé
+Déduire la pension alimentaire si légalement autorisé
 </label>
-
 </section>
 
 <section>
@@ -103,11 +96,43 @@ button {
 
 <label>
 <input id="abatement" type="checkbox" checked>
- Appliquer un abattement indicatif de 10 % sur les revenus salariaux et les retraites
+Appliquer l'abattement indicatif de 10 % sur les salaires et retraites
 </label>
 
 <p class="note">
-Le calcul est simplifié : les plafonds et minimums légaux des abattements ne sont pas appliqués.
+Calcul simplifié : les plafonds et minimums légaux des abattements ne sont pas appliqués. Les règles propres aux salaires et aux pensions doivent être affinées pour une estimation fiscale plus précise.
+</p>
+</section>
+
+<section>
+<h2>Crédit d'impôt – frais de garde d'enfant</h2>
+
+<p class="note">
+Pour les dépenses payées en 2026 et déclarées en 2027, l'enfant doit être à ta charge et avoir moins de 6 ans au 1er janvier 2026.
+</p>
+
+<label>
+<input id="childEligible" type="checkbox">
+Je remplis les conditions pour cet enfant
+</label>
+
+<label>Dépenses annuelles de garde réellement payées (€)</label>
+<input id="childExpenses" type="number" value="0" min="0">
+
+<label>
+<input id="childShared" type="checkbox">
+Enfant en résidence alternée ou charge partagée
+</label>
+
+<label>Avance déjà reçue des impôts en janvier (€)</label>
+<input id="childAdvance" type="number" value="0" min="0">
+
+<p class="note">
+Le crédit est calculé à 50 % des dépenses retenues, dans la limite de 3 500 € de dépenses par enfant, soit 1 750 € de crédit maximum. En résidence alternée ou charge partagée, le plafond de dépenses est de 1 750 €, soit 875 € de crédit maximum.
+</p>
+
+<p class="note">
+Sont notamment concernés : crèche, garderie, centre de loisirs sans hébergement et assistante maternelle agréée. Les aides reçues doivent être déduites des dépenses. Les repas et frais de scolarité ne sont pas éligibles à ce crédit.
 </p>
 </section>
 
@@ -120,22 +145,38 @@ Le calcul est simplifié : les plafonds et minimums légaux des abattements ne s
 <p>Base imposable estimée :</p>
 <strong id="base">0 €</strong>
 
-<p>Impôt annuel estimé :</p>
+<p>Impôt estimé avant crédit d'impôt :</p>
 <div class="result" id="tax">0 €</div>
 
-<p>Équivalent mensuel :
-<strong id="monthly">0 €</strong></p>
+<p>Crédit d'impôt estimé pour la garde :</p>
+<strong id="childCredit">0 €</strong>
 
-<p>Taux moyen estimé :
-<strong id="rate">0 %</strong></p>
+<p>Impôt estimé après crédit d'impôt :</p>
+<div class="result" id="taxAfterCredit">0 €</div>
+
+<hr>
+
+<h3>Régularisation de l'avance de janvier</h3>
+
+<p>Avance déjà reçue :</p>
+<strong id="advanceDisplay">0 €</strong>
+
+<p>Solde du crédit après déduction de l'avance :</p>
+<strong id="childBalance">0 €</strong>
+
+<p id="advanceMessage"></p>
+
+<hr>
+
+<p>Équivalent mensuel de l'impôt estimé après crédit :</p>
+<strong id="monthly">0 €</strong>
+
+<p>Taux moyen estimé avant crédit :</p>
+<strong id="rate">0 %</strong>
 </section>
 
 <p class="note">
-Attention : estimation indicative et non calcul fiscal officiel.
-Les plafonds des abattements, le plafonnement du quotient familial,
-la décote, les réductions et crédits d'impôt ne sont pas intégrés.
-Les tranches fiscales doivent être actualisées selon l'année
-d'imposition. Vérifie les règles applicables sur impots.gouv.fr.
+Attention : estimation indicative et non calcul fiscal officiel. Le plafonnement du quotient familial, la décote et les autres réductions et crédits d'impôt ne sont pas intégrés. Le barème ci-dessous est indicatif et doit être actualisé pour l'année d'imposition.
 </p>
 
 <script>
@@ -147,21 +188,19 @@ function euros(n) {
   }).format(n);
 }
 
+function valeur(id) {
+  return Math.max(
+    0,
+    Number(document.getElementById(id).value) || 0
+  );
+}
+
 function calculer() {
-  const salaire = Math.max(0,
-    Number(document.getElementById("salary").value) || 0);
-
-  const retraiteBase = Math.max(0,
-    Number(document.getElementById("baseRetirement").value) || 0);
-
-  const retraiteComplementaire = Math.max(0,
-    Number(document.getElementById("extraRetirement").value) || 0);
-
-  const autres = Math.max(0,
-    Number(document.getElementById("other").value) || 0);
-
-  const pension = Math.max(0,
-    Number(document.getElementById("pension").value) || 0);
+  const salaire = valeur("salary");
+  const retraiteBase = valeur("baseRetirement");
+  const retraiteComplementaire = valeur("extraRetirement");
+  const autres = valeur("other");
+  const pension = valeur("pension");
 
   const parts =
     Number(document.getElementById("parts").value) || 1;
@@ -170,27 +209,50 @@ function calculer() {
     document.getElementById("abatement").checked;
 
   const deduction =
-    document.getElementById("deduct").checked ? pension : 0;
+    document.getElementById("deduct").checked
+      ? pension
+      : 0;
 
-  const revenusSalariauxEtRetraite =
-    salaire + retraiteBase + retraiteComplementaire;
+  // Abattements indicatifs
+  const abattementSalaire =
+    appliquerAbattement ? salaire * 0.10 : 0;
 
-  const abattement = appliquerAbattement
-    ? revenusSalariauxEtRetraite * 0.10
+  const abattementRetraite =
+    appliquerAbattement
+      ? (retraiteBase + retraiteComplementaire) * 0.10
+      : 0;
+
+  const revenusAvantDeduction =
+    salaire + retraiteBase + retraiteComplementaire + autres;
+
+  const baseImposable = Math.max(
+    0,
+    salaire - abattementSalaire +
+    retraiteBase + retraiteComplementaire - abattementRetraite +
+    autres - deduction
+  );
+
+  // Crédit d'impôt pour frais de garde
+  const enfantEligible =
+    document.getElementById("childEligible").checked;
+
+  const depensesGarde = valeur("childExpenses");
+
+  const residenceAlternee =
+    document.getElementById("childShared").checked;
+
+  const avanceGarde = valeur("childAdvance");
+
+  const plafondDepenses =
+    residenceAlternee ? 1750 : 3500;
+
+  const creditGarde = enfantEligible
+    ? Math.min(depensesGarde, plafondDepenses) * 0.50
     : 0;
 
-  const revenusApresAbattement =
-    revenusSalariauxEtRetraite - abattement;
-
-  const revenuTotal =
-    revenusApresAbattement + autres;
-
-  const baseImposable =
-    Math.max(0, revenuTotal - deduction);
-
+  // Barème indicatif conservé de l'ancienne version
   const quotient = baseImposable / parts;
 
-  // Barème indicatif conservé de la version précédente.
   let impot = 0;
 
   impot += Math.max(0, Math.min(quotient, 11497)) * 0;
@@ -201,8 +263,15 @@ function calculer() {
 
   impot *= parts;
 
+  // Impôt après prise en compte du crédit
+  const impotApresCredit =
+    Math.max(0, impot - creditGarde);
+
+  // Régularisation de l'avance de janvier
+  const soldeGarde = creditGarde - avanceGarde;
+
   document.getElementById("gross").textContent =
-    euros(salaire + retraiteBase + retraiteComplementaire + autres);
+    euros(revenusAvantDeduction);
 
   document.getElementById("base").textContent =
     euros(baseImposable);
@@ -210,8 +279,35 @@ function calculer() {
   document.getElementById("tax").textContent =
     euros(impot);
 
+  document.getElementById("childCredit").textContent =
+    euros(creditGarde);
+
+  document.getElementById("taxAfterCredit").textContent =
+    euros(impotApresCredit);
+
+  document.getElementById("advanceDisplay").textContent =
+    euros(avanceGarde);
+
+  document.getElementById("childBalance").textContent =
+    euros(Math.abs(soldeGarde));
+
+  let message = "";
+
+  if (soldeGarde > 0) {
+    message = "Solde de crédit restant à percevoir : " +
+      euros(soldeGarde);
+  } else if (soldeGarde < 0) {
+    message = "Avance supérieure au crédit définitif. " +
+      "Montant à régulariser : " + euros(Math.abs(soldeGarde));
+  } else {
+    message = "L'avance correspond exactement au crédit calculé.";
+  }
+
+  document.getElementById("advanceMessage").textContent =
+    message;
+
   document.getElementById("monthly").textContent =
-    euros(impot / 12);
+    euros(impotApresCredit / 12);
 
   const taux = baseImposable > 0
     ? impot / baseImposable * 100
