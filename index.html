@@ -1,0 +1,165 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon simulateur fiscal personnel</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f3f5fa;
+  color: #202b40;
+  max-width: 700px;
+  margin: 25px auto;
+  padding: 15px;
+}
+h1 { color: #173b75; }
+section {
+  background: white;
+  padding: 20px;
+  margin: 15px 0;
+  border-radius: 12px;
+}
+label {
+  display: block;
+  margin-top: 15px;
+  font-weight: bold;
+}
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin-top: 6px;
+  box-sizing: border-box;
+  border: 1px solid #bbb;
+  border-radius: 7px;
+  font-size: 16px;
+}
+button {
+  background: #1749a5;
+  color: white;
+  border: 0;
+  padding: 13px 18px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+.result {
+  font-size: 28px;
+  font-weight: bold;
+  color: #1749a5;
+}
+.note {
+  font-size: 13px;
+  color: #596579;
+  line-height: 1.5;
+}
+</style>
+</head>
+<body>
+
+<h1>Mon simulateur fiscal personnel</h1>
+<p>Estime ton impôt et compare différents scénarios.</p>
+
+<section>
+<h2>Mes revenus</h2>
+
+<label>Revenu net imposable annuel (€)</label>
+<input id="income" type="number" value="0" min="0">
+
+<label>Autres revenus imposables annuels (€)</label>
+<input id="other" type="number" value="0" min="0">
+
+<label>Nombre de parts fiscales</label>
+<select id="parts">
+<option value="1">1 part</option>
+<option value="1.5">1,5 part</option>
+<option value="2">2 parts</option>
+<option value="2.5">2,5 parts</option>
+<option value="3">3 parts</option>
+<option value="4">4 parts</option>
+</select>
+
+<label>Pension alimentaire annuelle (€)</label>
+<input id="pension" type="number" value="0" min="0">
+
+<label>
+<input id="deduct" type="checkbox" style="width:auto">
+ Déduire la pension si légalement autorisé
+</label>
+</section>
+
+<section>
+<h2>Mon estimation</h2>
+<p>Impôt annuel estimé :</p>
+<div class="result" id="tax">0 €</div>
+<p>Équivalent mensuel : <strong id="monthly">0 €</strong></p>
+<p>Taux moyen estimé : <strong id="rate">0 %</strong></p>
+</section>
+
+<p class="note">
+Attention : estimation simplifiée, avec un barème indicatif.
+Le calcul ne prend pas en compte toutes les règles fiscales,
+notamment le plafonnement du quotient familial, la décote,
+les réductions et crédits d'impôt. Il ne donne pas le taux
+de prélèvement à la source officiel. Vérifie le barème
+applicable sur impots.gouv.fr.
+</p>
+
+<script>
+function euros(n) {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0
+  }).format(n);
+}
+
+function calculer() {
+  const revenu =
+    Number(document.getElementById("income").value) || 0;
+
+  const autres =
+    Number(document.getElementById("other").value) || 0;
+
+  const pension =
+    Number(document.getElementById("pension").value) || 0;
+
+  const parts =
+    Number(document.getElementById("parts").value) || 1;
+
+  const deduction =
+    document.getElementById("deduct").checked ? pension : 0;
+
+  const base = Math.max(0, revenu + autres - deduction);
+  const quotient = base / parts;
+
+  let impot = 0;
+
+  impot += Math.max(0, Math.min(quotient, 11497)) * 0;
+  impot += Math.max(0, Math.min(quotient, 29315) - 11497) * 0.11;
+  impot += Math.max(0, Math.min(quotient, 83823) - 29315) * 0.30;
+  impot += Math.max(0, Math.min(quotient, 180294) - 83823) * 0.41;
+  impot += Math.max(0, quotient - 180294) * 0.45;
+
+  impot *= parts;
+
+  document.getElementById("tax").textContent = euros(impot);
+  document.getElementById("monthly").textContent = euros(impot / 12);
+
+  const taux = base > 0 ? impot / base * 100 : 0;
+
+  document.getElementById("rate").textContent =
+    taux.toLocaleString("fr-FR", {
+      maximumFractionDigits: 2
+    }) + " %";
+}
+
+document.querySelectorAll("input, select").forEach(element => {
+  element.addEventListener("input", calculer);
+});
+
+calculer();
+</script>
+
+</body>
+</html>
