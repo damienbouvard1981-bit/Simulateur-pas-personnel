@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -34,6 +35,9 @@ input, select {
   border-radius: 7px;
   font-size: 16px;
 }
+input[type="checkbox"] {
+  width: auto;
+}
 button {
   background: #1749a5;
   color: white;
@@ -57,13 +61,19 @@ button {
 <body>
 
 <h1>Mon simulateur fiscal personnel</h1>
-<p>Estime ton impôt et compare différents scénarios.</p>
+<p>Estime ton impôt et compare tes revenus.</p>
 
 <section>
-<h2>Mes revenus</h2>
+<h2>Mes revenus annuels</h2>
 
-<label>Revenu net imposable annuel (€)</label>
-<input id="income" type="number" value="0" min="0">
+<label>Salaire net fiscal annuel (€)</label>
+<input id="salary" type="number" value="0" min="0">
+
+<label>Retraite de base annuelle (€)</label>
+<input id="baseRetirement" type="number" value="0" min="0">
+
+<label>Retraite complémentaire annuelle (€)</label>
+<input id="extraRetirement" type="number" value="0" min="0">
 
 <label>Autres revenus imposables annuels (€)</label>
 <input id="other" type="number" value="0" min="0">
@@ -75,33 +85,58 @@ button {
 <option value="2">2 parts</option>
 <option value="2.5">2,5 parts</option>
 <option value="3">3 parts</option>
+<option value="3.5">3,5 parts</option>
 <option value="4">4 parts</option>
 </select>
 
-<label>Pension alimentaire annuelle (€)</label>
+<label>Pension alimentaire annuelle versée (€)</label>
 <input id="pension" type="number" value="0" min="0">
 
 <label>
-<input id="deduct" type="checkbox" style="width:auto">
- Déduire la pension si légalement autorisé
+<input id="deduct" type="checkbox">
+ Déduire la pension alimentaire si légalement autorisé
 </label>
+
+</section>
+
+<section>
+<h2>Options fiscales</h2>
+
+<label>
+<input id="abatement" type="checkbox" checked>
+ Appliquer un abattement indicatif de 10 % sur les revenus salariaux et les retraites
+</label>
+
+<p class="note">
+Le calcul est simplifié : les plafonds et minimums légaux des abattements ne sont pas appliqués.
+</p>
 </section>
 
 <section>
 <h2>Mon estimation</h2>
+
+<p>Revenus avant déductions :</p>
+<strong id="gross">0 €</strong>
+
+<p>Base imposable estimée :</p>
+<strong id="base">0 €</strong>
+
 <p>Impôt annuel estimé :</p>
 <div class="result" id="tax">0 €</div>
-<p>Équivalent mensuel : <strong id="monthly">0 €</strong></p>
-<p>Taux moyen estimé : <strong id="rate">0 %</strong></p>
+
+<p>Équivalent mensuel :
+<strong id="monthly">0 €</strong></p>
+
+<p>Taux moyen estimé :
+<strong id="rate">0 %</strong></p>
 </section>
 
 <p class="note">
-Attention : estimation simplifiée, avec un barème indicatif.
-Le calcul ne prend pas en compte toutes les règles fiscales,
-notamment le plafonnement du quotient familial, la décote,
-les réductions et crédits d'impôt. Il ne donne pas le taux
-de prélèvement à la source officiel. Vérifie le barème
-applicable sur impots.gouv.fr.
+Attention : estimation indicative et non calcul fiscal officiel.
+Les plafonds des abattements, le plafonnement du quotient familial,
+la décote, les réductions et crédits d'impôt ne sont pas intégrés.
+Les tranches fiscales doivent être actualisées selon l'année
+d'imposition. Vérifie les règles applicables sur impots.gouv.fr.
 </p>
 
 <script>
@@ -114,24 +149,49 @@ function euros(n) {
 }
 
 function calculer() {
-  const revenu =
-    Number(document.getElementById("income").value) || 0;
+  const salaire = Math.max(0,
+    Number(document.getElementById("salary").value) || 0);
 
-  const autres =
-    Number(document.getElementById("other").value) || 0;
+  const retraiteBase = Math.max(0,
+    Number(document.getElementById("baseRetirement").value) || 0);
 
-  const pension =
-    Number(document.getElementById("pension").value) || 0;
+  const retraiteComplementaire = Math.max(0,
+    Number(document.getElementById("extraRetirement").value) || 0);
+
+  const autres = Math.max(0,
+    Number(document.getElementById("other").value) || 0);
+
+  const pension = Math.max(0,
+    Number(document.getElementById("pension").value) || 0);
 
   const parts =
     Number(document.getElementById("parts").value) || 1;
 
+  const appliquerAbattement =
+    document.getElementById("abatement").checked;
+
   const deduction =
     document.getElementById("deduct").checked ? pension : 0;
 
-  const base = Math.max(0, revenu + autres - deduction);
-  const quotient = base / parts;
+  const revenusSalariauxEtRetraite =
+    salaire + retraiteBase + retraiteComplementaire;
 
+  const abattement = appliquerAbattement
+    ? revenusSalariauxEtRetraite * 0.10
+    : 0;
+
+  const revenusApresAbattement =
+    revenusSalariauxEtRetraite - abattement;
+
+  const revenuTotal =
+    revenusApresAbattement + autres;
+
+  const baseImposable =
+    Math.max(0, revenuTotal - deduction);
+
+  const quotient = baseImposable / parts;
+
+  // Barème indicatif conservé de la version précédente.
   let impot = 0;
 
   impot += Math.max(0, Math.min(quotient, 11497)) * 0;
@@ -142,10 +202,21 @@ function calculer() {
 
   impot *= parts;
 
-  document.getElementById("tax").textContent = euros(impot);
-  document.getElementById("monthly").textContent = euros(impot / 12);
+  document.getElementById("gross").textContent =
+    euros(salaire + retraiteBase + retraiteComplementaire + autres);
 
-  const taux = base > 0 ? impot / base * 100 : 0;
+  document.getElementById("base").textContent =
+    euros(baseImposable);
+
+  document.getElementById("tax").textContent =
+    euros(impot);
+
+  document.getElementById("monthly").textContent =
+    euros(impot / 12);
+
+  const taux = baseImposable > 0
+    ? impot / baseImposable * 100
+    : 0;
 
   document.getElementById("rate").textContent =
     taux.toLocaleString("fr-FR", {
