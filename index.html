@@ -1,330 +1,227 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mon simulateur fiscal personnel</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon simulateur fiscal – PAS</title>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f3f5fa;
-  color: #202b40;
-  max-width: 700px;
-  margin: 25px auto;
-  padding: 15px;
-}
-h1 { color: #173b75; }
-section {
-  background: white;
-  padding: 20px;
-  margin: 15px 0;
-  border-radius: 12px;
-}
-label {
-  display: block;
-  margin-top: 15px;
-  font-weight: bold;
-}
-input, select {
-  width: 100%;
-  padding: 12px;
-  margin-top: 6px;
-  box-sizing: border-box;
-  border: 1px solid #bbb;
-  border-radius: 7px;
-  font-size: 16px;
-}
-input[type="checkbox"] {
-  width: auto;
-  margin-right: 7px;
-}
-.result {
-  font-size: 25px;
-  font-weight: bold;
-  color: #1749a5;
-}
-.note {
-  font-size: 13px;
-  color: #596579;
-  line-height: 1.5;
-}
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#172033;background:#f4f6fa}
+*{box-sizing:border-box}
+body{margin:0;padding:20px}
+.wrap{max-width:760px;margin:auto}
+h1{font-size:1.65rem;margin:.2rem 0}
+.sub{color:#586477;margin:0 0 18px}
+.card{background:white;border:1px solid #dfe4ec;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 10px #14213d0a}
+label{display:block;font-weight:650;margin:12px 0 6px}
+input,select{font:inherit;width:100%;padding:11px;border:1px solid #cbd3df;border-radius:9px;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.muted{font-size:.88rem;color:#687386}
+.result{background:#edf3ff;border-radius:12px;padding:16px;margin-top:14px}
+.big{font-size:2rem;font-weight:750;color:#174ea6}
+.line{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #dce4f0}
+button{border:0;background:#174ea6;color:white;border-radius:9px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}
+button.secondary{background:#e8edf5;color:#172033}
+.check{display:flex;align-items:center;gap:9px;font-weight:500}
+.check input{width:auto}
+.modules{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.module-check{display:flex;align-items:center;gap:9px;margin:0;padding:11px;border:1px solid #dfe4ec;border-radius:10px;background:#fafbfd;font-weight:600}
+.module-check input{width:auto;flex:0 0 auto}
+.module-section[hidden]{display:none!important}
+.warning{background:#fff7e6;border:1px solid #f0d59a;border-radius:10px;padding:12px;color:#634b14}
+@media(max-width:560px){.grid,.modules{grid-template-columns:1fr}body{padding:12px}}
 </style>
 </head>
-
 <body>
+<main class="wrap">
 
-<h1>Mon simulateur fiscal personnel</h1>
-<p>Estime ton impôt et compare tes revenus.</p>
+<h1>Mon simulateur fiscal – PAS</h1>
+<p class="sub">Outil personnel · Revenus, parts fiscales et pension alimentaire</p>
 
-<section>
-<h2>Mes revenus annuels</h2>
+<section class="card">
+<h2>Choisir les rubriques</h2>
+<p class="muted">Coche les rubriques dont tu as besoin pour les afficher ou les masquer.</p>
+<div class="modules">
+<label class="module-check"><input type="checkbox" data-toggle="revenus" checked> Revenus et salaires</label>
+<label class="module-check"><input type="checkbox" data-toggle="foyer" checked> Foyer fiscal</label>
+<label class="module-check"><input type="checkbox" data-toggle="pension" checked> Pension alimentaire</label>
+<label class="module-check"><input type="checkbox" data-toggle="bareme" checked> Barème de calcul</label>
+<label class="module-check"><input type="checkbox" data-toggle="retraite"> Retraite et épargne (PER)</label>
+<label class="module-check"><input type="checkbox" data-toggle="garde"> Garde d’enfant</label>
+<label class="module-check"><input type="checkbox" data-toggle="autres"> Autres réductions et crédits</label>
+</div>
+</section>
 
-<label>Salaire net fiscal annuel (€)</label>
-<input id="salary" type="number" value="0" min="0">
-
-<label>Retraite de base annuelle (€)</label>
-<input id="baseRetirement" type="number" value="0" min="0">
-
-<label>Retraite complémentaire annuelle (€)</label>
-<input id="extraRetirement" type="number" value="0" min="0">
-
-<label>Autres revenus imposables annuels (€)</label>
-<input id="other" type="number" value="0" min="0">
-
-<label>Nombre de parts fiscales</label>
-<select id="parts">
-  <option value="1">1 part</option>
-  <option value="1.5">1,5 part</option>
-  <option value="2">2 parts</option>
-  <option value="2.5">2,5 parts</option>
-  <option value="3">3 parts</option>
-  <option value="3.5">3,5 parts</option>
-  <option value="4">4 parts</option>
+<section class="card module-section" data-section="revenus">
+<h2>1. Revenus</h2>
+<div class="grid">
+<div>
+<label for="income">Revenu net imposable</label>
+<input id="income" type="number" min="0" step="0.01" value="92300">
+</div>
+<div>
+<label for="period">Période saisie</label>
+<select id="period">
+<option value="annual">Annuel</option>
+<option value="monthly">Mensuel</option>
 </select>
-
-<label>Pension alimentaire annuelle versée (€)</label>
-<input id="pension" type="number" value="0" min="0">
-
-<label>
-<input id="deduct" type="checkbox">
-Déduire la pension alimentaire si légalement autorisé
-</label>
+</div>
+</div>
+<label for="other">Autres revenus imposables annuels (€)</label>
+<input id="other" type="number" min="0" step=".01" value="0">
 </section>
 
-<section>
-<h2>Options fiscales</h2>
-
-<label>
-<input id="abatement" type="checkbox" checked>
-Appliquer l'abattement indicatif de 10 % sur les salaires et retraites
-</label>
-
-<p class="note">
-Calcul simplifié : les plafonds et minimums légaux des abattements ne sont pas appliqués. Les règles propres aux salaires et aux pensions doivent être affinées pour une estimation fiscale plus précise.
-</p>
+<section class="card module-section" data-section="foyer">
+<h2>2. Foyer fiscal</h2>
+<label for="parts">Nombre de parts fiscales</label>
+<select id="parts">
+<option>1</option><option>1.5</option><option>2</option>
+<option>2.5</option><option>3</option><option>3.5</option><option>4</option>
+</select>
+<p class="muted">Saisis le nombre de parts réellement applicable à ta déclaration. Un enfant déclaré chez l’autre parent ne donne généralement pas de part chez toi, sauf situation particulière.</p>
 </section>
 
-<section>
-<h2>Crédit d'impôt – frais de garde d'enfant</h2>
-
-<p class="note">
-Pour les dépenses payées en 2026 et déclarées en 2027, l'enfant doit être à ta charge et avoir moins de 6 ans au 1er janvier 2026.
-</p>
-
-<label>
-<input id="childEligible" type="checkbox">
-Je remplis les conditions pour cet enfant
+<section class="card module-section" data-section="pension">
+<h2>3. Pension alimentaire</h2>
+<div class="grid">
+<div>
+<label for="pension">Pension versée par mois (€)</label>
+<input id="pension" type="number" min="0" step=".01" value="500">
+</div>
+<div>
+<label for="months">Nombre de mois versés</label>
+<input id="months" type="number" min="0" max="12" step="1" value="12">
+</div>
+</div>
+<label class="check">
+<input id="deduct" type="checkbox" checked>
+Inclure la pension comme déduction fiscale estimée
 </label>
-
-<label>Dépenses annuelles de garde réellement payées (€)</label>
-<input id="childExpenses" type="number" value="0" min="0">
-
-<label>
-<input id="childShared" type="checkbox">
-Enfant en résidence alternée ou charge partagée
-</label>
-
-<label>Avance déjà reçue des impôts en janvier (€)</label>
-<input id="childAdvance" type="number" value="0" min="0">
-
-<p class="note">
-Le crédit est calculé à 50 % des dépenses retenues, dans la limite de 3 500 € de dépenses par enfant, soit 1 750 € de crédit maximum. En résidence alternée ou charge partagée, le plafond de dépenses est de 1 750 €, soit 875 € de crédit maximum.
-</p>
-
-<p class="note">
-Sont notamment concernés : crèche, garderie, centre de loisirs sans hébergement et assistante maternelle agréée. Les aides reçues doivent être déduites des dépenses. Les repas et frais de scolarité ne sont pas éligibles à ce crédit.
-</p>
+<p class="muted">Coche uniquement si la pension est fiscalement déductible et justifiée. Le montant déductible dépend de la situation et des plafonds applicables.</p>
+<label for="deductible">Montant annuel effectivement déductible (€)</label>
+<input id="deductible" type="number" min="0" step=".01" value="6000">
+<p class="muted">Ce champ est modifiable séparément du montant payé. Décoche la case pour ne pas appliquer de déduction.</p>
 </section>
 
-<section>
-<h2>Mon estimation</h2>
-
-<p>Revenus avant déductions :</p>
-<strong id="gross">0 €</strong>
-
-<p>Base imposable estimée :</p>
-<strong id="base">0 €</strong>
-
-<p>Impôt estimé avant crédit d'impôt :</p>
-<div class="result" id="tax">0 €</div>
-
-<p>Crédit d'impôt estimé pour la garde :</p>
-<strong id="childCredit">0 €</strong>
-
-<p>Impôt estimé après crédit d'impôt :</p>
-<div class="result" id="taxAfterCredit">0 €</div>
-
-<hr>
-
-<h3>Régularisation de l'avance de janvier</h3>
-
-<p>Avance déjà reçue :</p>
-<strong id="advanceDisplay">0 €</strong>
-
-<p>Solde du crédit après déduction de l'avance :</p>
-<strong id="childBalance">0 €</strong>
-
-<p id="advanceMessage"></p>
-
-<hr>
-
-<p>Équivalent mensuel de l'impôt estimé après crédit :</p>
-<strong id="monthly">0 €</strong>
-
-<p>Taux moyen estimé avant crédit :</p>
-<strong id="rate">0 %</strong>
+<section class="card module-section" data-section="retraite" hidden>
+<h2>Retraite et épargne (PER)</h2>
+<label for="per">Versements PER annuels à étudier (€)</label>
+<input id="per" type="number" min="0" step=".01" value="0">
+<p class="muted">Rubrique préparatoire. La déduction sera intégrée au calcul après vérification de ton plafond personnel.</p>
 </section>
 
-<p class="note">
-Attention : estimation indicative et non calcul fiscal officiel. Le plafonnement du quotient familial, la décote et les autres réductions et crédits d'impôt ne sont pas intégrés. Le barème ci-dessous est indicatif et doit être actualisé pour l'année d'imposition.
-</p>
+<section class="card module-section" data-section="garde" hidden>
+<h2>Garde d’enfant</h2>
+<label for="childExpenses">Dépenses annuelles de garde (€)</label>
+<input id="childExpenses" type="number" min="0" step=".01" value="0">
+<p class="muted">Rubrique préparatoire. Le crédit d’impôt sera intégré après vérification de l’éligibilité et des plafonds.</p>
+</section>
+
+<section class="card module-section" data-section="autres" hidden>
+<h2>Autres réductions et crédits d’impôt</h2>
+<p class="muted">Rubrique réservée aux autres dispositifs, comme les dons ou l’emploi à domicile. Les champs seront ajoutés selon les dispositifs concernés.</p>
+</section>
+
+<section class="card module-section" data-section="bareme">
+<h2>4. Barème de calcul</h2>
+<p class="muted">Barème indicatif modifiable. Vérifie les tranches officielles correspondant à l’année des revenus avant d’utiliser le résultat pour une déclaration.</p>
+<div class="grid">
+<div><label>Limite tranche 1 (€)</label><input id="b1" type="number" value="11855"></div>
+<div><label>Taux tranche 1 (%)</label><input id="r1" type="number" value="0"></div>
+<div><label>Limite tranche 2 (€)</label><input id="b2" type="number" value="30230"></div>
+<div><label>Taux tranche 2 (%)</label><input id="r2" type="number" value="11"></div>
+<div><label>Limite tranche 3 (€)</label><input id="b3" type="number" value="86438"></div>
+<div><label>Taux tranche 3 (%)</label><input id="r3" type="number" value="30"></div>
+<div><label>Limite tranche 4 (€)</label><input id="b4" type="number" value="185919"></div>
+<div><label>Taux tranche 4 (%)</label><input id="r4" type="number" value="41"></div>
+<div><label>Taux tranche supérieure (%)</label><input id="r5" type="number" value="45"></div>
+</div>
+
+<button id="calc">Calculer</button>
+<button class="secondary" id="reset">Réinitialiser</button>
+
+<div class="result" aria-live="polite">
+<div class="muted">Taux moyen estimé sur le revenu imposable après déduction</div>
+<div class="big" id="rate">—</div>
+<div class="line"><span>Revenu annuel avant déduction</span><strong id="before">—</strong></div>
+<div class="line"><span>Pension payée</span><strong id="paid">—</strong></div>
+<div class="line"><span>Déduction appliquée</span><strong id="ded">—</strong></div>
+<div class="line"><span>Revenu retenu pour l’estimation</span><strong id="taxable">—</strong></div>
+<div class="line"><span>Impôt annuel estimé</span><strong id="tax">—</strong></div>
+<div class="line"><span>Équivalent mensuel</span><strong id="monthly">—</strong></div>
+</div>
+</section>
+
+<div class="warning">
+<strong>Attention :</strong> ce simulateur fournit une estimation pédagogique, pas le taux PAS officiel. Il ne calcule pas toutes les règles fiscales, notamment le quotient familial, la décote, les réductions et crédits d’impôt, ni les modalités propres au prélèvement à la source. Le taux PAS officiel peut différer du taux moyen affiché ici.
+</div>
+<p class="muted">Les données restent dans cette page sur ton appareil pendant son utilisation. Aucun compte ni envoi de données n’est nécessaire.</p>
+
+</main>
 
 <script>
-function euros(n) {
-  return new Intl.NumberFormat("fr-FR", {
-    style: "currency",
-    currency: "EUR",
-    maximumFractionDigits: 0
-  }).format(n);
+const ids=['income','period','other','parts','pension','months','deduct','deductible','b1','r1','b2','r2','b3','r3','b4','r4','r5'];
+const el=id=>document.getElementById(id);
+const num=id=>Math.max(0,Number(el(id).value)||0);
+const euro=n=>n.toLocaleString('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+
+function calc(){
+ const annual=num('income')*(el('period').value==='monthly'?12:1)+num('other');
+ const paid=num('pension')*Math.min(12,num('months'));
+ const deduction=el('deduct').checked?Math.min(paid,num('deductible')):0;
+ const taxable=Math.max(0,annual-deduction);
+ const parts=Math.max(.25,num('parts'));
+ const x=taxable/parts;
+ const bounds=[num('b1'),num('b2'),num('b3'),num('b4')];
+ const rates=[num('r1'),num('r2'),num('r3'),num('r4'),num('r5')].map(v=>v/100);
+ let prev=0,per=0;
+ for(let i=0;i<4;i++){
+  per+=Math.max(0,Math.min(x,bounds[i])-prev)*rates[i];
+  prev=bounds[i];
+ }
+ per+=Math.max(0,x-prev)*rates[4];
+ const tax=per*parts;
+ const rate=taxable?tax/taxable*100:0;
+ el('rate').textContent=rate.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' %';
+ el('before').textContent=euro(annual);
+ el('paid').textContent=euro(paid);
+ el('ded').textContent=euro(deduction);
+ el('taxable').textContent=euro(taxable);
+ el('tax').textContent=euro(tax);
+ el('monthly').textContent=euro(tax/12);
 }
 
-function valeur(id) {
-  return Math.max(
-    0,
-    Number(document.getElementById(id).value) || 0
-  );
-}
+el('calc').addEventListener('click',calc);
+ids.forEach(id=>el(id).addEventListener('input',calc));
 
-function calculer() {
-  const salaire = valeur("salary");
-  const retraiteBase = valeur("baseRetirement");
-  const retraiteComplementaire = valeur("extraRetirement");
-  const autres = valeur("other");
-  const pension = valeur("pension");
-
-  const parts =
-    Number(document.getElementById("parts").value) || 1;
-
-  const appliquerAbattement =
-    document.getElementById("abatement").checked;
-
-  const deduction =
-    document.getElementById("deduct").checked
-      ? pension
-      : 0;
-
-  // Abattements indicatifs
-  const abattementSalaire =
-    appliquerAbattement ? salaire * 0.10 : 0;
-
-  const abattementRetraite =
-    appliquerAbattement
-      ? (retraiteBase + retraiteComplementaire) * 0.10
-      : 0;
-
-  const revenusAvantDeduction =
-    salaire + retraiteBase + retraiteComplementaire + autres;
-
-  const baseImposable = Math.max(
-    0,
-    salaire - abattementSalaire +
-    retraiteBase + retraiteComplementaire - abattementRetraite +
-    autres - deduction
-  );
-
-  // Crédit d'impôt pour frais de garde
-  const enfantEligible =
-    document.getElementById("childEligible").checked;
-
-  const depensesGarde = valeur("childExpenses");
-
-  const residenceAlternee =
-    document.getElementById("childShared").checked;
-
-  const avanceGarde = valeur("childAdvance");
-
-  const plafondDepenses =
-    residenceAlternee ? 1750 : 3500;
-
-  const creditGarde = enfantEligible
-    ? Math.min(depensesGarde, plafondDepenses) * 0.50
-    : 0;
-
-  // Barème indicatif conservé de l'ancienne version
-  const quotient = baseImposable / parts;
-
-  let impot = 0;
-
-  impot += Math.max(0, Math.min(quotient, 11497)) * 0;
-  impot += Math.max(0, Math.min(quotient, 29315) - 11497) * 0.11;
-  impot += Math.max(0, Math.min(quotient, 83823) - 29315) * 0.30;
-  impot += Math.max(0, Math.min(quotient, 180294) - 83823) * 0.41;
-  impot += Math.max(0, quotient - 180294) * 0.45;
-
-  impot *= parts;
-
-  // Impôt après prise en compte du crédit
-  const impotApresCredit =
-    Math.max(0, impot - creditGarde);
-
-  // Régularisation de l'avance de janvier
-  const soldeGarde = creditGarde - avanceGarde;
-
-  document.getElementById("gross").textContent =
-    euros(revenusAvantDeduction);
-
-  document.getElementById("base").textContent =
-    euros(baseImposable);
-
-  document.getElementById("tax").textContent =
-    euros(impot);
-
-  document.getElementById("childCredit").textContent =
-    euros(creditGarde);
-
-  document.getElementById("taxAfterCredit").textContent =
-    euros(impotApresCredit);
-
-  document.getElementById("advanceDisplay").textContent =
-    euros(avanceGarde);
-
-  document.getElementById("childBalance").textContent =
-    euros(Math.abs(soldeGarde));
-
-  let message = "";
-
-  if (soldeGarde > 0) {
-    message = "Solde de crédit restant à percevoir : " +
-      euros(soldeGarde);
-  } else if (soldeGarde < 0) {
-    message = "Avance supérieure au crédit définitif. " +
-      "Montant à régulariser : " + euros(Math.abs(soldeGarde));
-  } else {
-    message = "L'avance correspond exactement au crédit calculé.";
-  }
-
-  document.getElementById("advanceMessage").textContent =
-    message;
-
-  document.getElementById("monthly").textContent =
-    euros(impotApresCredit / 12);
-
-  const taux = baseImposable > 0
-    ? impot / baseImposable * 100
-    : 0;
-
-  document.getElementById("rate").textContent =
-    taux.toLocaleString("fr-FR", {
-      maximumFractionDigits: 2
-    }) + " %";
-}
-
-document.querySelectorAll("input, select").forEach(element => {
-  element.addEventListener("input", calculer);
+el('reset').addEventListener('click',()=>{
+ el('income').value=92300;
+ el('period').value='annual';
+ el('other').value=0;
+ el('parts').value='1';
+ el('pension').value=500;
+ el('months').value=12;
+ el('deduct').checked=true;
+ el('deductible').value=6000;
+ el('b1').value=11855;
+ el('r1').value=0;
+ el('b2').value=30230;
+ el('r2').value=11;
+ el('b3').value=86438;
+ el('r3').value=30;
+ el('b4').value=185919;
+ el('r4').value=41;
+ el('r5').value=45;
+ calc();
 });
 
-calculer();
-</script>
+calc();
 
+document.querySelectorAll('[data-toggle]').forEach(box=>{
+ const section=document.querySelector('[data-section="'+box.dataset.toggle+'"]');
+ const update=()=>{if(section)section.hidden=!box.checked;};
+ box.addEventListener('change',update);
+ update();
+});
+</script>
 </body>
 </html>
