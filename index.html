@@ -17,6 +17,7 @@ h3{font-size:15px}
 label{display:block;font-weight:600;font-size:13px;margin:12px 0 6px}
 input,select{width:100%;padding:11px;border:1px solid #cbd3df;border-radius:8px;font-size:15px;background:white}
 input[type=checkbox]{width:auto}
+input[readonly]{background:#f1f4f8;color:#174ea6;font-weight:bold}
 .check{display:flex;align-items:center;gap:9px}
 .check label{margin:0}
 .small{font-size:12px;color:#687386;line-height:1.5}
@@ -44,40 +45,40 @@ body{padding:10px}
 <div>Calcul des revenus et estimation de l'impôt</div>
 </header>
 
-<!-- MENU DES RUBRIQUES -->
+<!-- MENU -->
 <section class="card">
 <h2>Choisir les rubriques à afficher</h2>
 <p class="small">Coche les rubriques que tu souhaites prendre en compte dans ta simulation.</p>
 
 <div class="modules">
 <div class="module">
-<label><input type="checkbox" data-module="revenus" checked> Revenus et salaires</label>
+<label><input type="checkbox" data-module="revenus" checked> 1. Revenus et salaires</label>
 </div>
 <div class="module">
-<label><input type="checkbox" data-module="foyer" checked> Foyer fiscal</label>
+<label><input type="checkbox" data-module="foyer" checked> 2. Foyer fiscal</label>
 </div>
 <div class="module">
-<label><input type="checkbox" data-module="pension" checked> Pension alimentaire versée</label>
+<label><input type="checkbox" data-module="pension" checked> 3. Pension alimentaire versée</label>
 </div>
 <div class="module">
-<label><input type="checkbox" data-module="retraite"> Retraites et pensions reçues</label>
+<label><input type="checkbox" data-module="retraite"> 4. Retraites et pensions reçues</label>
 </div>
 <div class="module">
-<label><input type="checkbox" data-module="enfant"> Garde d'enfant</label>
+<label><input type="checkbox" data-module="enfant"> 5. Garde d'enfant</label>
 </div>
 <div class="module">
-<label><input type="checkbox" data-module="bareme"> Barème fiscal personnalisé</label>
+<label><input type="checkbox" data-module="bareme"> 6. Barème fiscal personnalisé</label>
 </div>
 </div>
 </section>
 
-<!-- REVENUS -->
+<!-- 1 REVENUS -->
 <section class="card" data-section="revenus">
-<h2>Revenus et salaires</h2>
+<h2>1. Revenus et salaires</h2>
 
 <div class="grid">
 <div>
-<label>Revenu net imposable</label>
+<label>Revenu net imposable (€)</label>
 <input id="income" type="number" value="0" min="0">
 </div>
 <div>
@@ -93,9 +94,9 @@ body{padding:10px}
 <input id="other" type="number" value="0" min="0">
 </section>
 
-<!-- FOYER -->
+<!-- 2 FOYER -->
 <section class="card" data-section="foyer">
-<h2>Foyer fiscal</h2>
+<h2>2. Foyer fiscal</h2>
 
 <label>Nombre de parts fiscales</label>
 <select id="parts">
@@ -109,9 +110,9 @@ body{padding:10px}
 </select>
 </section>
 
-<!-- PENSION VERSEE -->
+<!-- 3 PENSION VERSEE -->
 <section class="card" data-section="pension">
-<h2>Pension alimentaire versée</h2>
+<h2>3. Pension alimentaire versée</h2>
 
 <div class="grid">
 <div>
@@ -124,22 +125,25 @@ body{padding:10px}
 </div>
 </div>
 
+<label>Montant annuel calculé automatiquement (€)</label>
+<input id="paidDeduction" type="number" value="0" readonly>
+
 <div class="check">
 <input id="deductPaid" type="checkbox">
 <label for="deductPaid">Inclure la pension comme déduction</label>
 </div>
 
-<label>Montant annuel effectivement déductible (€)</label>
-<input id="paidDeduction" type="number" value="0" min="0">
-
-<p class="small">À utiliser uniquement si la pension est fiscalement déductible et dans les limites applicables.</p>
+<p class="small">
+Le montant annuel est calculé automatiquement : montant mensuel multiplié par le nombre de mois.
+La déduction fiscale reste soumise aux plafonds et conditions applicables.
+</p>
 </section>
 
-<!-- RETRAITES -->
+<!-- 4 RETRAITES -->
 <section class="card hidden" data-section="retraite">
-<h2>Retraite et pensions reçues</h2>
+<h2>4. Retraites et pensions reçues</h2>
 
-<p class="small">Saisis les montants annuels nets imposables figurant sur les attestations fiscales.</p>
+<p class="small">Saisis les montants annuels nets imposables figurant sur tes attestations fiscales.</p>
 
 <h3>Retraite de base</h3>
 <label>Montant annuel (€)</label>
@@ -161,16 +165,16 @@ body{padding:10px}
 </div>
 </div>
 
-<p class="small">La pension reçue est comptabilisée séparément. Vérifie son traitement fiscal selon ta situation.</p>
+<p class="small">Vérifie le traitement fiscal de la pension reçue selon ta situation.</p>
 
 <h3>Épargne retraite</h3>
 <label>Versements PER déductibles annuels (€)</label>
 <input id="per" type="number" value="0" min="0">
 </section>
 
-<!-- GARDE ENFANT -->
+<!-- 5 GARDE ENFANT -->
 <section class="card hidden" data-section="enfant">
-<h2>Garde d'enfant</h2>
+<h2>5. Garde d'enfant</h2>
 
 <label>Dépenses annuelles de garde éligibles (€)</label>
 <input id="childExpenses" type="number" value="0" min="0">
@@ -180,12 +184,14 @@ body{padding:10px}
 <label for="alternating">Résidence alternée</label>
 </div>
 
-<p class="small">Estimation indicative à 50 %, avec plafond de dépenses de 3 500 € par enfant, ou 1 750 € en résidence alternée. Sous réserve des conditions d'éligibilité.</p>
+<p class="small">
+Estimation indicative à 50 %, avec plafond de dépenses de 3 500 € par enfant, ou 1 750 € en résidence alternée. Sous réserve des conditions d'éligibilité.
+</p>
 </section>
 
-<!-- BAREME PERSONNALISE -->
+<!-- 6 BAREME -->
 <section class="card hidden" data-section="bareme">
-<h2>Barème fiscal personnalisé</h2>
+<h2>6. Barème fiscal personnalisé</h2>
 
 <p class="small">Cette rubrique sert uniquement à modifier les tranches et les taux utilisés pour le calcul.</p>
 
@@ -206,9 +212,9 @@ body{padding:10px}
 </div>
 </section>
 
-<!-- SYNTHESE : TOUJOURS VISIBLE, INDEPENDANTE DU MENU -->
+<!-- 7 SYNTHESE TOUJOURS VISIBLE -->
 <section class="card" id="synthese">
-<h2>Synthèse des résultats</h2>
+<h2>7. Synthèse des résultats</h2>
 
 <div class="result">
 
@@ -216,22 +222,27 @@ body{padding:10px}
 <div class="big" id="tax">0 €</div>
 
 <div class="line">
-<span>Revenus et salaires</span>
+<span>1. Revenus et salaires</span>
 <strong id="outSalary">0 €</strong>
 </div>
 
+<div class="line">
+<span>2. Nombre de parts fiscales</span>
+<strong id="outParts">1</strong>
+</div>
+
 <div class="line hidden" id="baseLine">
-<span>Retraite de base</span>
+<span>4. Retraite de base</span>
 <strong id="outBase">0 €</strong>
 </div>
 
 <div class="line hidden" id="extraLine">
-<span>Retraite complémentaire</span>
+<span>4. Retraite complémentaire</span>
 <strong id="outExtra">0 €</strong>
 </div>
 
 <div class="line hidden" id="receivedLine">
-<span>Pension alimentaire reçue</span>
+<span>4. Pension alimentaire reçue</span>
 <strong id="outReceived">0 €</strong>
 </div>
 
@@ -241,12 +252,12 @@ body{padding:10px}
 </div>
 
 <div class="line hidden" id="paidLine">
-<span>Pension versée déductible</span>
+<span>3. Pension alimentaire versée déductible</span>
 <strong id="outPaid">0 €</strong>
 </div>
 
 <div class="line hidden" id="perLine">
-<span>PER déductible</span>
+<span>4. PER déductible</span>
 <strong id="outPer">0 €</strong>
 </div>
 
@@ -261,7 +272,7 @@ body{padding:10px}
 </div>
 
 <div class="line hidden" id="creditLine">
-<span>Crédit garde d'enfant</span>
+<span>5. Crédit garde d'enfant</span>
 <strong id="outCredit">0 €</strong>
 </div>
 
@@ -288,6 +299,7 @@ body{padding:10px}
 </main>
 
 <script>
+
 const $ = id => document.getElementById(id);
 
 const n = id => Math.max(0,Number($(id).value)||0);
@@ -311,20 +323,22 @@ function calculate(){
 // AFFICHAGE DES RUBRIQUES
 document.querySelectorAll('[data-module]').forEach(c=>{
 const section=document.querySelector('[data-section="'+c.dataset.module+'"]');
+
 if(section){
 section.classList.toggle('hidden',!c.checked);
 }
 });
 
-// REVENUS ET SALAIRES
+// 1. REVENUS
 const salary=active('revenus')
 ?n('income')*($('period').value==='monthly'?12:1)+n('other')
 :0;
 
-// RETRAITES
+// 4. RETRAITES
 const retirementActive=active('retraite');
 
 const base=retirementActive?n('baseRetirement'):0;
+
 const extra=retirementActive?n('extraRetirement'):0;
 
 const received=retirementActive
@@ -333,17 +347,23 @@ const received=retirementActive
 
 const per=retirementActive?n('per'):0;
 
-// PENSION ALIMENTAIRE VERSEE
+// 3. PENSION ALIMENTAIRE VERSEE
 const pensionActive=active('pension');
 
+// CALCUL AUTOMATIQUE DU TOTAL ANNUEL
+const paidAnnual=pensionActive
+?n('paidMonthly')*Math.min(12,n('paidMonths'))
+:0;
+
+// AFFICHAGE AUTOMATIQUE DU TOTAL ANNUEL
+$('paidDeduction').value=paidAnnual.toFixed(2);
+
+// DEDUCTION FISCALE
 const paid=(
 pensionActive &&
 $('deductPaid').checked
 )
-?Math.min(
-n('paidDeduction'),
-n('paidMonthly')*Math.min(12,n('paidMonths'))
-)
+?paidAnnual
 :0;
 
 // TOTAL DES REVENUS
@@ -352,15 +372,12 @@ const total=salary+base+extra+received;
 // REVENU IMPOSABLE
 const taxable=Math.max(0,total-paid-per);
 
-// PARTS FISCALES
+// 2. PARTS FISCALES
 const parts=active('foyer')
 ?Math.max(.25,n('parts'))
 :1;
 
-// BAREME FISCAL
-// Barème de référence utilisé par défaut
-// Barème personnalisé utilisé uniquement si coché
-
+// 6. BAREME FISCAL
 const custom=active('bareme');
 
 const bounds=custom
@@ -393,7 +410,7 @@ taxPart+=Math.max(0,quotient-previous)*rates[4];
 
 const beforeCredit=taxPart*parts;
 
-// CREDIT GARDE D'ENFANT
+// 5. CREDIT GARDE ENFANT
 const childActive=active('enfant');
 
 const expenses=childActive?n('childExpenses'):0;
@@ -407,36 +424,52 @@ const credit=childActive
 // IMPOT FINAL
 const tax=Math.max(0,beforeCredit-credit);
 
-// AFFICHAGE DES RESULTATS
+// AFFICHAGE DE LA SYNTHESE
 $('outSalary').textContent=money(salary);
+
+$('outParts').textContent=
+parts.toLocaleString('fr-FR')+' part(s)';
+
 $('outBase').textContent=money(base);
+
 $('outExtra').textContent=money(extra);
+
 $('outReceived').textContent=money(received);
+
 $('outTotal').textContent=money(total);
+
 $('outPaid').textContent=money(paid);
+
 $('outPer').textContent=money(per);
+
 $('outTaxable').textContent=money(taxable);
+
 $('outBeforeCredit').textContent=money(beforeCredit);
+
 $('outCredit').textContent=money(credit);
 
 $('tax').textContent=money(tax);
+
 $('outMonthly').textContent=money(tax/12);
 
 $('outRate').textContent=
 (taxable?tax/taxable*100:0)
 .toFixed(2).replace('.',',')+' %';
 
-// MASQUAGE DES LIGNES DES RUBRIQUES DESACTIVEES
+// MASQUAGE DES LIGNES NON ACTIVEES
 show('paidLine',pensionActive);
+
 show('baseLine',retirementActive);
+
 show('extraLine',retirementActive);
+
 show('receivedLine',retirementActive);
+
 show('perLine',retirementActive);
+
 show('creditLine',childActive);
 
-// IMPORTANT :
-// La synthèse n'est jamais masquée.
-// Elle ne dépend d'aucune case du menu.
+// LA SYNTHESE RESTE TOUJOURS VISIBLE
 }
 
 // ACTUALISATION AUTOMATIQUE
